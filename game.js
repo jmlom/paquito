@@ -8,8 +8,27 @@
     DEAD: "dead",
   };
 
+  const LEVELS = {
+    1: {
+      id: 1,
+      name: "Loro gruñón",
+      damagePerSecond: 5,
+      strongBiteChance: 0,
+      strongBiteMultiplier: 1,
+    },
+    2: {
+      id: 2,
+      name: "Mordisco sorpresa",
+      damagePerSecond: 5,
+      strongBiteChance: 0.4, // 40% de probabilidad de mordisco fuerte
+      strongBiteMultiplier: 2, // hace el doble de daño
+    },
+    3: { id: 3, name: "Próximamente", locked: true },
+    4: { id: 4, name: "Próximamente", locked: true },
+    5: { id: 5, name: "Próximamente", locked: true },
+  };
+
   const MAX_LIFE = 50;
-  const DAMAGE_PER_SECOND = 5;
   const SHAKE_TARGET = 40; // cantidad de "sacudidas" para escapar
   const SHAKE_DECAY_PER_TICK = 2;
   const SHAKE_TICK_MS = 120;
@@ -19,16 +38,21 @@
   let biteInterval = null;
   let shakeInterval = null;
   let shakeScore = 0;
+  let currentLevelId = 1;
+  let currentLevel = LEVELS[currentLevelId];
 
   const parrotEl = document.getElementById("parrot");
   const fingerEl = document.getElementById("finger");
   const overlayEl = document.getElementById("overlay-message");
+  const gameAreaEl = document.getElementById("game-area");
   const lifeBarEl = document.getElementById("life-bar");
   const lifeTextEl = document.getElementById("life-text");
   const shakeContainerEl = document.getElementById("shake-meter-container");
   const shakeBarEl = document.getElementById("shake-bar");
   const btnUp = document.getElementById("btn-up");
   const btnDown = document.getElementById("btn-down");
+  const levelLabelEl = document.getElementById("current-level-label");
+  const levelButtons = Array.from(document.querySelectorAll(".level-btn"));
 
   // Crear sub-elementos del loro (pico y ala) en JS para mantener HTML limpio
   const beak = document.createElement("div");
@@ -38,6 +62,33 @@
   const wing = document.createElement("div");
   wing.className = "wing";
   parrotEl.appendChild(wing);
+
+  const brow = document.createElement("div");
+  brow.className = "brow brow-right";
+  parrotEl.appendChild(brow);
+
+  const sleepBubble = document.createElement("div");
+  sleepBubble.className = "sleep-bubble";
+  parrotEl.appendChild(sleepBubble);
+
+  function setLevel(levelId) {
+    const lvl = LEVELS[levelId];
+    if (!lvl || lvl.locked) return;
+    currentLevelId = levelId;
+    currentLevel = lvl;
+    updateLevelUI();
+    resetGame();
+  }
+
+  function updateLevelUI() {
+    if (levelLabelEl) {
+      levelLabelEl.textContent = `${currentLevel.id} · ${currentLevel.name}`;
+    }
+    levelButtons.forEach((btn) => {
+      const btnLevel = Number(btn.dataset.level);
+      btn.classList.toggle("active", btnLevel === currentLevelId);
+    });
+  }
 
   function resetGame() {
     state = STATES.IDLE;
@@ -57,6 +108,15 @@
 
     updateLifeUI();
     updateShakeUI();
+  }
+
+  function triggerStrongBiteFX() {
+    parrotEl.classList.add("bite-strong");
+    gameAreaEl.classList.add("hit");
+    setTimeout(() => {
+      parrotEl.classList.remove("bite-strong");
+      gameAreaEl.classList.remove("hit");
+    }, 150);
   }
 
   function updateLifeUI() {
@@ -125,9 +185,22 @@
     biteInterval = setInterval(() => {
       if (state !== STATES.BITING) return;
 
-      life -= DAMAGE_PER_SECOND;
+      let damage = currentLevel.damagePerSecond ?? 5;
+      let isStrong = false;
+
+      if (currentLevel.strongBiteChance && Math.random() < currentLevel.strongBiteChance) {
+        const mult = currentLevel.strongBiteMultiplier || 2;
+        damage = Math.round(damage * mult);
+        isStrong = true;
+      }
+
+      life -= damage;
       if (life < 0) life = 0;
       updateLifeUI();
+
+      if (isStrong) {
+        triggerStrongBiteFX();
+      }
 
       if (life <= 0) {
         onPlayerDead();
@@ -200,6 +273,11 @@
   function handleKeyDown(e) {
     const key = e.key.toLowerCase();
 
+    if (["1", "2", "3", "4", "5"].includes(key) && state === STATES.IDLE) {
+      setLevel(Number(key));
+      return;
+    }
+
     if (state === STATES.IDLE) {
       // Empezar juego con cualquier tecla
       startFingerWalk();
@@ -251,8 +329,17 @@
     handleShakeButton();
   });
 
+  // Eventos de selección de nivel
+  levelButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const lvl = Number(btn.dataset.level);
+      setLevel(lvl);
+    });
+  });
+
   // Iniciar estado inicial
   resetGame();
+  updateLevelUI();
 })();
 
 

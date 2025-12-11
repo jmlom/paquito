@@ -42,12 +42,12 @@ body {
   width: 120px;
   height: 120px;
   left: 50%;
-  top: 48%;
+  top: 46%;
   transform: translate(-50%, -50%);
   border-radius: 50% 40% 40% 50%;
   background: radial-gradient(circle at 30% 20%, #ffe66d 0%, #ff9f1c 25%, #2ec4b6 70%);
   box-shadow: 0 10px 18px rgba(0, 0, 0, 0.45);
-  transition: transform 0.3s ease, filter 0.3s ease;
+  transition: transform 0.25s ease, filter 0.25s ease;
 }
 
 #parrot::before {
@@ -62,7 +62,7 @@ body {
   box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.15);
 }
 
-#parrot::after {
+#parrot::after { /* pupila por defecto (despierto neutro) */
   content: "";
   position: absolute;
   width: 16px;
@@ -100,7 +100,7 @@ body {
 
 /* Estados del loro */
 #parrot.sleeping {
-  filter: brightness(0.8);
+  filter: grayscale(0.2) brightness(0.9);
 }
 
 #parrot.sleeping::after {
@@ -109,15 +109,83 @@ body {
   border-radius: 999px;
   top: 48px;
   right: 32px;
+  background: #020617;
 }
 
 #parrot.caressed {
+  filter: saturate(1.15) brightness(1.05);
   animation: purr 0.5s ease-in-out infinite alternate;
 }
 
 #parrot.angry {
   filter: hue-rotate(-20deg) saturate(1.35) brightness(1.05);
   animation: shake 0.22s linear infinite;
+}
+
+#parrot.angry::before {
+  background: #fecaca;
+}
+
+#parrot.angry::after {
+  background: #450a0a;
+  transform: translate(2px, -2px);
+}
+
+#parrot.bite-strong {
+  transform: translate(-50%, -50%) scale(1.12);
+  filter: hue-rotate(-25deg) saturate(1.6) brightness(1.05);
+}
+
+/* Ceja y burbuja de sueño */
+#parrot .brow {
+  position: absolute;
+  width: 32px;
+  height: 8px;
+  border-radius: 999px;
+  background: #0f172a;
+  top: 30px;
+  right: 24px;
+  opacity: 0;
+  transform-origin: right center;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#parrot .brow-right {
+  transform: rotate(-18deg);
+}
+
+#parrot.angry .brow {
+  opacity: 1;
+}
+
+#parrot .sleep-bubble {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(248, 250, 252, 0.9);
+  left: 0;
+  top: -4px;
+  opacity: 0;
+  transform: translate(-12px, 4px) scale(0.8);
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#parrot .sleep-bubble::after {
+  content: "Z";
+  position: absolute;
+  font-size: 0.6rem;
+  color: #0f172a;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#parrot.sleeping .sleep-bubble {
+  opacity: 1;
+  transform: translate(-16px, -4px) scale(1);
 }
 
 @keyframes purr {
@@ -221,6 +289,67 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* Selector de niveles */
+#level-select {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+}
+
+#level-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+#level-header .label {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+#current-level-label {
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+
+#level-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.level-btn {
+  border-radius: 999px;
+  border: none;
+  padding: 4px 6px;
+  font-size: 0.7rem;
+  background: rgba(15, 23, 42, 0.8);
+  color: #e5e7eb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.level-btn.active {
+  background: radial-gradient(circle at 30% 0%, #4ade80 0%, #16a34a 45%, #047857 100%);
+  color: #f9fafb;
+  box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.7);
+}
+
+.level-btn.locked {
+  background: rgba(15, 23, 42, 0.5);
+  color: rgba(148, 163, 184, 0.8);
+  text-decoration: line-through;
+}
+
+.level-btn:disabled {
+  cursor: default;
 }
 
 #life-container {
@@ -345,6 +474,24 @@ body {
 #overlay-message span {
   font-size: 0.85rem;
   opacity: 0.85;
+}
+
+/* Golpe fuerte (mordisco crítico) */
+#game-area.hit {
+  animation: hitFlash 0.16s ease-out;
+}
+
+@keyframes hitFlash {
+  0% {
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    background-position-y: 0%;
+  }
+  50% {
+    box-shadow: 0 22px 40px rgba(248, 113, 113, 0.9);
+  }
+  100% {
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
 }
 
 /* Responsivo */
