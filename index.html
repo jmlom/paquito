@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loro Gruñón</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <div id="game-area">
+      <div id="parrot" class="sleeping"></div>
+      <div id="finger"></div>
+      <div id="overlay-message" class="hidden"></div>
+    </div>
+
+    <div id="ui">
+      <div id="life-container">
+        <span>Vida del dedo:</span>
+        <div id="life-bar-bg">
+          <div id="life-bar"></div>
+        </div>
+        <span id="life-text">50 / 50</span>
+      </div>
+
+      <div id="shake-meter-container" class="hidden">
+        <span>¡Sacúdete para escapar!</span>
+        <div id="shake-bar-bg">
+          <div id="shake-bar"></div>
+        </div>
+      </div>
+
+      <div id="mobile-controls">
+        <button id="btn-up">▲</button>
+        <button id="btn-down">▼</button>
+      </div>
+
+      <div id="instructions">
+        <p>
+          El loro está durmiendo. Toca la pantalla o haz clic para acercar el dedo y acariciarlo.
+        </p>
+        <p>
+          Cuando se enoje te empezará a morder. Pierdes <strong>5 de vida por segundo</strong>.
+        </p>
+        <p>
+          Para safarte, <strong>sacúdete</strong> usando:
+        </p>
+        <ul>
+          <li>Flecha arriba / Flecha abajo</li>
+          <li>ó teclas <strong>W</strong> y <strong>S</strong></li>
+          <li>ó los botones ▲ y ▼ en pantalla (móvil)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
+
+
